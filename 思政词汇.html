@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大学英语III 词汇练习</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{font-family:"Microsoft YaHei","PingFang SC","WenQuanYi Micro Hei",sans-serif;background:linear-gradient(135deg,#eef4ff,#f7fbff);color:#1f2937;min-height:100vh;padding:14px;}
+  .wrap{max-width:880px;margin:0 auto;}
+  header{text-align:center;margin-bottom:8px;}
+  h1{font-size:20px;color:#2563eb;margin-bottom:3px;}
+  .sub{font-size:12px;color:#6b7280;}
+  .tabs{display:flex;gap:6px;margin:10px 0;}
+  .tab{flex:1;text-align:center;padding:9px 4px;border-radius:10px;cursor:pointer;background:#fff;border:2px solid #e5e7eb;font-size:13px;font-weight:600;color:#6b7280;transition:.15s;}
+  .tab.active{background:#2563eb;color:#fff;border-color:#2563eb;}
+  .panel{display:none;}.panel.active{display:block;}
+  .bar{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:12px;padding:9px 12px;margin:8px 0;box-shadow:0 2px 8px rgba(0,0,0,.05);font-size:13px;gap:6px;flex-wrap:wrap;}
+  .bar .stat b{color:#2563eb;}
+  .btn{border:none;background:#2563eb;color:#fff;padding:7px 12px;border-radius:8px;font-size:13px;cursor:pointer;transition:.2s;font-weight:600;}
+  .btn:hover{background:#1d4ed8;}
+  .btn.ghost{background:#eef2f7;color:#374151;}.btn.ghost:hover{background:#e2e8f0;}
+  .btn.red{background:#ef4444;}.btn.red:hover{background:#dc2626;}
+  .btn.sm{padding:5px 9px;font-size:12px;}
+  .btn:disabled{opacity:.4;cursor:not-allowed;}
+  .head{display:flex;gap:34px;margin-bottom:4px;font-size:12px;color:#6b7280;font-weight:600;}
+  .head .h{flex:1;text-align:center;}
+  /* board with svg lines */
+  .board{position:relative;}
+  .svgline{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:5;}
+  .rows{display:flex;flex-direction:column;gap:7px;position:relative;z-index:2;}
+  .row{display:flex;gap:34px;align-items:stretch;}
+  .item{flex:1;background:#fff;border:2px solid #e5e7eb;border-radius:10px;padding:9px 6px;text-align:center;font-size:14px;line-height:1.25;cursor:pointer;transition:background .15s,border-color .15s;user-select:none;min-height:44px;display:flex;align-items:center;justify-content:center;word-break:break-word;}
+  .item.en{font-family:Georgia,"Times New Roman",serif;}
+  .item:active{transform:scale(.98);}
+  .item.selected{border-color:#2563eb;background:#eff6ff;box-shadow:0 0 0 3px rgba(37,99,235,.15);}
+  .item.correct{border-color:#22c55e;background:#dcfce7;color:#16a34a;opacity:.75;cursor:default;}
+  .item.wrong{border-color:#ef4444;background:#fee2e2;animation:shake .3s;}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  .done{display:none;text-align:center;padding:20px 14px;background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.05);margin-top:10px;}
+  .done h2{color:#16a34a;font-size:19px;margin-bottom:5px;}
+  .done p{color:#6b7280;font-size:13px;margin-bottom:12px;}
+  .prog{font-size:12px;color:#6b7280;text-align:center;margin:6px 0;}
+  .prog .barout{height:7px;background:#e5e7eb;border-radius:4px;overflow:hidden;margin-top:4px;}
+  .prog .barin{height:100%;background:#22c55e;width:0;}
+  /* wrong book */
+  .wrongbox{background:#fff;border-radius:12px;padding:11px;box-shadow:0 2px 8px rgba(0,0,0,.05);margin-top:10px;}
+  .wrongbox h3{font-size:14px;color:#dc2626;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;}
+  .wronglist{display:flex;flex-direction:column;gap:6px;}
+  .witem{display:flex;justify-content:space-between;align-items:center;gap:6px;background:#fef2f2;border-radius:8px;padding:6px 9px;font-size:13px;}
+  .witem .wt{flex:1;}.witem .wt .wcn{font-weight:600;}.witem .wt .wen{font-family:Georgia,serif;color:#6b7280;font-size:12px;}
+  .witem .meta{display:flex;flex-direction:row;align-items:center;gap:4px;flex:none;flex-wrap:wrap;justify-content:flex-end;max-width:130px;}
+  .witem .wc{color:#dc2626;font-size:11px;}
+  .src{font-size:10px;color:#fff;background:#94a3b8;border-radius:4px;padding:1px 5px;}
+  .src.连连看{background:#2563eb;}.src.总测{background:#8b5cf6;}
+  .witem .del{color:#9ca3af;cursor:pointer;font-size:16px;padding:0 3px;}
+  .practice-one{font-size:10px;color:#2563eb;background:#e8f0fe;border:1px solid #bfdbfe;border-radius:4px;padding:2px 6px;cursor:pointer;white-space:nowrap;}
+  .practice-one:active{background:#dbeafe;}
+  .empty{text-align:center;color:#9ca3af;font-size:13px;padding:14px;}
+  /* word list */
+  .toolbar{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap;}
+  .list{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.05);}
+  .lrow{display:flex;border-bottom:1px solid #eef2f7;}
+  .lrow:last-child{border-bottom:none;}
+  .lrow .no{width:34px;flex:none;text-align:center;color:#9ca3af;font-size:12px;padding:7px 2px;display:flex;align-items:center;justify-content:center;border-right:1px solid #f1f5f9;}
+  .lrow .cn{flex:1;padding:7px 9px;font-size:13px;display:flex;align-items:center;border-right:1px solid #f1f5f9;}
+  .lrow .en{flex:1;padding:7px 9px;font-size:13px;font-family:Georgia,serif;display:flex;align-items:center;color:#374151;}
+  .lhead{background:#f8fafc;font-weight:600;color:#6b7280;font-size:12px;}
+  .lrow.wrongword .cn{color:#dc2626;font-weight:600;}
+  .mask{color:#2563eb;cursor:pointer;font-weight:600;}
+  .tip{text-align:center;font-size:11px;color:#9ca3af;margin-top:12px;}
+  .resetbox{text-align:center;margin-top:10px;}
+  @media(max-width:520px){.item{font-size:13px;padding:7px 5px;}.row,.head{gap:12px;}h1{font-size:17px;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>大学英语III · 词汇练习</h1>
+    <div class="sub">连连看 · 总测 · 词表 · 错词自动记忆（本地保存）</div>
+  </header>
+
+  <div class="tabs">
+    <div class="tab active" data-t="match">🔗 连连看</div>
+    <div class="tab" data-t="test">📝 总测</div>
+    <div class="tab" data-t="all">📖 词表</div>
+  </div>
+
+  <!-- 连连看 -->
+  <div class="panel active" id="panel-match">
+    <div class="bar" id="matchNormalBar">
+      <div class="stat">第 <b id="round">1</b> 组 · 已连 <b id="matched">0</b>/10</div>
+      <div>
+        <button class="btn ghost" id="shuffleBtn">换一批</button>
+        <button class="btn" id="newBtn">新一组</button>
+      </div>
+    </div>
+    <div class="bar" id="matchPracticeBar" style="display:none;">
+      <div class="stat">练习 · 第 <b id="pGroup">1</b>/<b id="pGroupTotal">1</b> 组 · 已连 <b id="pMatched">0</b>/<b id="pTotal">10</b></div>
+      <div>
+        <button class="btn ghost" id="pShuffle">换一批</button>
+        <button class="btn" id="pNext">下一组</button>
+      </div>
+    </div>
+    <div class="head"><div class="h">中文</div><div class="h">English</div></div>
+    <div class="board">
+      <svg class="svgline" id="svgMatch" preserveAspectRatio="none"></svg>
+      <div class="rows" id="rows"></div>
+    </div>
+    <div class="done" id="done">
+      <h2>🎉 全部连对！</h2><p id="doneMsg"></p>
+      <button class="btn" id="againBtn">再来一组</button>
+    </div>
+    <div id="wrongHost1"></div>
+  </div>
+
+  <!-- 总测 -->
+  <div class="panel" id="panel-test">
+    <div class="bar">
+      <div class="stat">总测 · 第 <b id="batchNo">1</b>/<b id="batchTotal">4</b> 批 · 已连 <b id="tMatched">0</b>/40</div>
+      <div>
+        <button class="btn ghost" id="tShuffle">换一批</button>
+        <button class="btn" id="tNext" disabled>下一批</button>
+      </div>
+    </div>
+    <div class="prog">整体进度 <span id="tProgTxt">0/156</span>
+      <div class="barout"><div class="barin" id="tProgBar"></div></div>
+    </div>
+    <div class="head"><div class="h">中文</div><div class="h">English</div></div>
+    <div class="board">
+      <svg class="svgline" id="svgTest" preserveAspectRatio="none"></svg>
+      <div class="rows" id="tRows"></div>
+    </div>
+    <div class="done" id="tDone">
+      <h2>🏁 本批完成！</h2><p id="tDoneMsg"></p>
+      <button class="btn" id="tNextBtn">下一批</button>
+    </div>
+    <div class="resetbox"><button class="btn ghost sm" id="tReset">🔄 刷新再来一次（重新分组）</button></div>
+    <div id="wrongHost2"></div>
+  </div>
+
+  <!-- 词表 -->
+  <div class="panel" id="panel-all">
+    <div class="toolbar">
+      <button class="btn sm" id="enterPracticeAll">✍ 进入练习</button>
+      <button class="btn ghost sm" id="reshuffleAll">🔀 重新打乱</button>
+      <button class="btn ghost sm" id="toggleMask">👁 遮挡英文自测</button>
+      <button class="btn sm red" id="showWrongOnly">只看错词</button>
+    </div>
+    <div class="list">
+      <div class="lrow lhead"><div class="no">#</div><div class="cn">中文</div><div class="en">English</div></div>
+      <div id="allList"></div>
+    </div>
+    <div class="tip">共 <span id="totalNum">0</span> 条 · 已打乱顺序</div>
+  </div>
+
+  <!-- 练习选择（勾选界面） -->
+  <div class="panel" id="panel-select">
+    <div class="bar">
+      <div class="stat" id="selTitle">选择要练的词</div>
+      <div>
+        <button class="btn ghost sm" id="selAll">全选</button>
+        <button class="btn ghost sm" id="selNone">反选</button>
+      </div>
+    </div>
+    <div class="toolbar">
+      <button class="btn" id="selStart">开始练习（0）</button>
+      <button class="btn ghost sm" id="selCancel">取消</button>
+    </div>
+    <div class="list">
+      <div class="lrow lhead"><div class="no" style="border-right:none;">✓</div><div class="cn">中文</div><div class="en">English</div></div>
+      <div id="selList"></div>
+    </div>
+    <div class="tip">已选 <span id="selCount">0</span> 个 · 每次 10 个一组，可点“下一组”继续</div>
+  </div>
+
+  <div class="tip">数据来自「大学英语III」词汇表 · 进度与错词保存在本浏览器</div>
+</div>
+
+<script>
+const DATA=[["生成式AI","generative AI"],["人机交互","human-computer interaction"],["春联","Spring Festival couplets"],["元宵节","Lantern Festival"],["清明节","Tomb-Sweeping Day"],["二十四节气","twenty-four solar terms"],["闰年","leap year"],["舞龙","dragon dance"],["农历","lunar calendar"],["生肖","Chinese Zodiac"],["中国书法","Chinese calligraphy"],["非物质文化遗产","intangible cultural heritage"],["甲骨文","inscriptions on bones or tortoise shells"],["京剧","Peking Opera"],["中国结","Chinese knot"],["刺绣","embroidery"],["中庸思想","Doctrine of the Mean"],["孝道","filial piety"],["和谐","harmony"],["为政以德","governance based on virtue"],["儒家思想","Confucianism"],["人治","rule by man"],["四大名著","Four Great Classical Novels"],["《孙子兵法》","The Art of War"],["《易经》","The Book of Changes"],["《史记》","Records of the Grand Historian"],["《诗经》","The Book of Songs"],["《论语》","The Analects"],["山水诗","landscape poetry"],["淡泊明志","Indifference to fame and fortune characterizes a high aim in life."],["兵贵神速","Speed is key in warfare."],["知行合一","unity of knowledge and action"],["得道多助","A just cause enjoys abundant support."],["授人以渔","teaching someone how to fish"],["因材施教","audience-based education"],["刚柔相济","to combine toughness with softness"],["云冈石窟","Yungang Grottoes"],["闭幕式","closing ceremony"],["三星堆遗址","Sanxingdui site"],["春晚","Spring Festival Gala"],["深度学习","deep learning"],["人工智能","artificial intelligence"],["云计算","cloud computing"],["机器学习","machine learning"],["虚拟现实","virtual reality"],["远程教育","remote learning"],["主办城市","host city"],["自动驾驶","autonomous driving"],["数据挖掘","data mining"],["直播","live streams"],["消除绝对贫困","eradicate absolute poverty"],["乡村振兴","rural revitalization"],["因地制宜","adapt to local conditions"],["精准施策","implement targeted policies"],["易地扶贫搬迁","poverty-relief relocation"],["产业扶贫","poverty alleviation through industrial development"],["生态扶贫","poverty alleviation through eco-economy"],["基础设施建设","infrastructure construction"],["人类命运共同体","a global community of shared future"],["共同发展","common development"],["南南合作","South-South cooperation"],["改革开放","reform and opening up"],["经济特区","special economic zones (SEZs)"],["中国特色社会主义","socialism with Chinese characteristics"],["全面深化改革开放","further deepen reform comprehensively"],["制度型开放","institutional opening up"],["创新驱动","innovation-driven"],["开放型世界经济","open world economy"],["区域经济一体化","regional economic integration"],["贸易便利化","trade facilitation"]];
+const uniq=[];const seen=new Set();
+DATA.forEach(p=>{const k=p[0]+"|"+p[1];if(!seen.has(k)){seen.add(k);uniq.push(p);}});
+const $=id=>document.getElementById(id);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/* ===== 存储 ===== */
+const K={wrong:'cet3_wrong',round:'cet3_round',test:'cet3_test'};
+function get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function set(k,v){localStorage.setItem(k,JSON.stringify(v));}
+
+/* ===== 错词本（带来源） ===== */
+function loadWrong(){return get(K.wrong,{});}
+function saveWrong(o){set(K.wrong,o);renderWrong();}
+function addWrong(cn,en,src){
+  const o=loadWrong();const k=cn+"|"+en;
+  if(o[k]){o[k].count++;if(!o[k].srcs.includes(src))o[k].srcs.push(src);}
+  else o[k]={cn,en,count:1,srcs:[src]};
+  saveWrong(o);
+}
+function removeWrong(k){const o=loadWrong();delete o[k];saveWrong(o);}
+function clearWrong(){if(confirm("确定清空错词本？")){localStorage.removeItem(K.wrong);renderWrong();}}
+function wrongArr(){const o=loadWrong();return Object.keys(o).map(k=>({k,...o[k]}));}
+function renderWrong(){
+  const o=loadWrong();const keys=Object.keys(o);
+  const html=`<div class="wrongbox"><h3><span>📕 错词本（${keys.length}）</span>
+    <span><button class="btn sm" id="reviewWrong">进入练习</button><button class="btn sm red" id="clearWrong">清空</button></span></h3>
+    <div class="wronglist">${keys.length===0?'<div class="empty">暂无错词，连错会自动记到这里 📝</div>':
+      keys.sort((a,b)=>o[b].count-o[a].count).map(k=>{const it=o[k];
+        return `<div class="witem"><div class="wt"><div class="wcn">${it.cn}</div><div class="wen">${it.en}</div></div>
+          <div class="meta"><span class="wc">错${it.count}次</span></div>
+          <span class="del" data-k="${k}">×</span></div>`;}).join('')}</div></div>`;
+  ['wrongHost1','wrongHost2'].forEach(id=>{const h=$(id);if(h){h.innerHTML=html;
+    h.querySelector('#clearWrong').onclick=clearWrong;
+    h.querySelector('#reviewWrong').onclick=()=>openSelect('wrong');
+    h.querySelectorAll('.del').forEach(d=>d.onclick=()=>removeWrong(d.dataset.k));}});
+}
+
+/* ===== 连线已移除 ===== */
+function drawLines(){/* 不再绘制连线 */}
+
+/* ===== 通用连连看引擎 ===== */
+function makeGame(cfg){
+  let pool=[],matched=0,selC=null,selE=null,lock=false,lines=[];
+  function start(){
+    let src=cfg.source();
+    pool=shuffle(src).slice(0,Math.min(cfg.n,src.length));
+    matched=0;selC=selE=null;lock=false;lines=[];
+    cfg.onMatched(0);cfg.onDoneHide();
+    render();
+  }
+  function render(keepLines){
+    const cn=shuffle(pool.map(p=>p[0])),en=shuffle(pool.map(p=>p[1]));
+    const rows=$(cfg.rowsId);rows.innerHTML="";
+    for(let i=0;i<cn.length;i++){
+      const row=document.createElement('div');row.className='row';
+      const c=document.createElement('div');c.className='item cn';c.textContent=cn[i];c.dataset.t=cn[i];
+      const e=document.createElement('div');e.className='item en';e.textContent=en[i];e.dataset.t=en[i];
+      c.onclick=()=>pick(c,e=>pickC(e));
+      e.onclick=()=>pick(e,c=>pickC(c));
+      row.appendChild(c);row.appendChild(e);rows.appendChild(row);
+    }
+    if(keepLines)lines.forEach(p=>markPair(p[0],p[1],true));
+    requestAnimationFrame(()=>drawLines($(cfg.svgId),rows));
+  }
+  function pick(el,other){
+    if(lock||el.classList.contains('correct'))return;
+    if(selC&&selC.dataset)selC.classList.remove('selected');
+    if(selE&&selE.dataset)selE.classList.remove('selected');
+    el.classList.add('selected');
+    if(cfg.isCn(el)){selC=el;}else{selE=el;}
+    check();
+  }
+  function ans(t){const p=pool.find(p=>p[0]===t);return p?p[1]:null;}
+  function check(){
+    if(!selC||!selE)return;lock=true;
+    const c=selC,e=selE;
+    if(e.dataset.t===ans(c.dataset.t)){
+      c.classList.add('correct');e.classList.add('correct');
+      c.classList.remove('selected');e.classList.remove('selected');
+      selC=selE=null;matched++;cfg.onMatched(matched);
+      lines.push([c.dataset.t,e.dataset.t]);
+      drawLines($(cfg.svgId),$(cfg.rowsId));
+      lock=false;
+      if(matched===pool.length)cfg.onFinish(pool.length);
+    }else{
+      cfg.onWrong(c.dataset.t,ans(c.dataset.t));
+      c.classList.add('wrong');e.classList.add('wrong');
+      setTimeout(()=>{c.classList.remove('wrong','selected');e.classList.remove('wrong','selected');selC=selE=null;lock=false;},480);
+    }
+  }
+  function markPair(cn,en,correct){
+    const rows=$(cfg.rowsId);
+    rows.querySelectorAll('.item').forEach(it=>{
+      if(correct&&(it.dataset.t===cn||it.dataset.t===en)&&it.classList.contains('item')){
+        if((cfg.isCn(it)&&it.dataset.t===cn)||(!cfg.isCn(it)&&it.dataset.t===en)){it.classList.add('correct');}
+      }
+    });
+  }
+  return{start,render:()=>render(true),refresh:()=>{render(false);}};
+}
+
+/* ===== 连连看（10个/组） ===== */
+let matchRound=get(K.round,1),reviewMode=false,reviewList=null;
+/* 练习模式（勾选后分组练） */
+let practiceMode=false,practiceWords=[],practiceGroup=0;const PG=10;
+function practiceTotalGroups(){return Math.max(1,Math.ceil(practiceWords.length/PG));}
+const isCnEl=el=>el.classList.contains('cn');
+const matchGame=makeGame({
+  n:10,rowsId:'rows',svgId:'svgMatch',isCn:isCnEl,
+  source:()=>{
+    if(practiceMode&&practiceWords.length){const s=practiceGroup*PG;return practiceWords.slice(s,s+PG).map(x=>[x.cn,x.en]);}
+    if(reviewMode&&reviewList&&reviewList.length>=1){return reviewList.map(x=>[x.cn,x.en]);}
+    reviewMode=false;reviewList=null;return uniq;
+  },
+  onMatched:m=>{$('matched').textContent=m; if(practiceMode)$('pMatched').textContent=m;},
+  onDoneHide:()=>$('done').style.display='none',
+  onWrong:(cn,en)=>addWrong(cn,en,'连连看'),
+  onFinish:n=>{
+    if(practiceMode){
+      const last=practiceGroup>=practiceTotalGroups()-1;
+      $('doneMsg').textContent=last?'本轮练习全部完成！🎉':'本组完成！点“下一组”继续。';
+      $('done').style.display='block';
+      $('pNext').disabled=last; $('pNext').textContent=last?'已完成':'下一组';
+      $('againBtn').textContent=last?'完成':'下一组';
+      return;
+    }
+    $('doneMsg').textContent=`${n} 对全部连对！`; $('done').style.display='block'; $('againBtn').textContent='再来一组';
+    if(!reviewMode){matchRound++;set(K.round,matchRound);$('round').textContent=matchRound;}
+  }
+});
+function updPracticeBar(){
+  const tot=practiceTotalGroups();
+  $('pGroup').textContent=Math.min(practiceGroup+1,tot);
+  $('pGroupTotal').textContent=tot;
+  const cnt=Math.min(PG,practiceWords.length-practiceGroup*PG);
+  $('pTotal').textContent=cnt; $('pMatched').textContent='0';
+  $('pNext').disabled=practiceGroup>=tot-1; $('pNext').textContent=practiceGroup>=tot-1?'已完成':'下一组';
+}
+function startMatch(newRound){
+  if(practiceMode){
+    $('matchNormalBar').style.display='none'; $('matchPracticeBar').style.display='flex';
+    updPracticeBar(); matchGame.start(); return;
+  }
+  $('matchNormalBar').style.display='flex'; $('matchPracticeBar').style.display='none';
+  if(newRound&&!reviewMode){matchRound=get(K.round,1);}
+  $('round').textContent=reviewMode?'错词':matchRound; matchGame.start();
+}
+$('newBtn').onclick=()=>{practiceMode=false;practiceWords=[];practiceGroup=0;reviewMode=false;reviewList=null;matchRound=get(K.round,1);startMatch();};
+$('againBtn').onclick=()=>{ if(practiceMode){ if(practiceGroup<practiceTotalGroups()-1){practiceGroup++; startMatch();} else { practiceMode=false; practiceWords=[]; practiceGroup=0; reviewMode=false; reviewList=null; matchRound=get(K.round,1); $('done').style.display='none'; startMatch(); switchTab('match'); } } else startMatch(); };
+$('shuffleBtn').onclick=()=>matchGame.refresh();
+$('pShuffle').onclick=()=>matchGame.refresh();
+$('pNext').onclick=()=>{ if(practiceGroup<practiceTotalGroups()-1){practiceGroup++; startMatch();} };
+
+/* ===== 练习勾选界面 ===== */
+let selSource='wrong',selBack='match',selWords=[],selChecked=new Set();
+function openSelect(src){
+  selSource=src; selBack=(src==='wrong')?'match':'all';
+  const arr=(src==='wrong')?wrongArr().map(x=>({cn:x.cn,en:x.en})):uniq.map(p=>({cn:p[0],en:p[1]}));
+  if(arr.length===0){alert(src==='wrong'?'错词本还是空的，先去练几组吧～':'没有可选的词');return;}
+  selWords=arr; selChecked=new Set(arr.map(x=>x.cn+'|'+x.en)); /* 默认全选 */
+  switchTab('select'); renderSelect();
+}
+function renderSelect(){
+  const box=$('selList'); box.innerHTML='';
+  $('selTitle').textContent=(selSource==='wrong'?`错词练习 · 共${selWords.length}个`:`全部词练习 · 共${selWords.length}个`);
+  selWords.forEach(x=>{
+    const k=x.cn+'|'+x.en;
+    const r=document.createElement('label'); r.className='lrow'; r.style.cursor='pointer';
+    r.innerHTML=`<div class="no" style="border-right:none;"><input type="checkbox" data-k="${k}" ${selChecked.has(k)?'checked':''}></div><div class="cn">${x.cn}</div><div class="en">${x.en}</div>`;
+    const cb=r.querySelector('input');
+    cb.onchange=()=>{ if(cb.checked)selChecked.add(k); else selChecked.delete(k); updSelCount(); };
+    box.appendChild(r);
+  });
+  updSelCount();
+}
+function updSelCount(){ $('selCount').textContent=selChecked.size; $('selStart').textContent=`开始练习（${selChecked.size}）`; $('selStart').disabled=selChecked.size===0; }
+$('selAll').onclick=()=>{ selWords.forEach(x=>selChecked.add(x.cn+'|'+x.en)); renderSelect(); };
+$('selNone').onclick=()=>{ selWords.forEach(x=>{const k=x.cn+'|'+x.en; if(selChecked.has(k))selChecked.delete(k); else selChecked.add(k);}); renderSelect(); };
+$('selCancel').onclick=()=>{ switchTab(selBack); };
+$('selStart').onclick=()=>{
+  const chosen=selWords.filter(x=>selChecked.has(x.cn+'|'+x.en));
+  if(chosen.length===0)return;
+  practiceWords=chosen; practiceGroup=0; practiceMode=true; reviewMode=false;
+  startMatch(); switchTab('match');
+};
+$('enterPracticeAll').onclick=()=>openSelect('all');
+
+/* ===== 总测（40个/批，不重复） ===== */
+const BATCH=40;
+let testState=get(K.test,null);
+if(!testState){testState={order:shuffle(uniq.map((p,i)=>i)),batchIdx:0,doneCount:0};set(K.test,testState);}
+function batchTotal(){return Math.ceil(testState.order.length/BATCH);}
+function curBatchWords(){
+  const s=testState.batchIdx*BATCH;
+  const idxs=testState.order.slice(s,s+BATCH);
+  return idxs.map(i=>uniq[i]);
+}
+const testGame=makeGame({
+  n:40,rowsId:'tRows',svgId:'svgTest',isCn:isCnEl,
+  source:()=>curBatchWords(),
+  onMatched:m=>$('tMatched').textContent=m,
+  onDoneHide:()=>$('tDone').style.display='none',
+  onWrong:(cn,en)=>addWrong(cn,en,'总测'),
+  onFinish:n=>{
+    testState.doneCount=Math.min(testState.order.length,testState.doneCount+n);
+    set(K.test,testState);
+    const last=testState.batchIdx>=batchTotal()-1;
+    $('tDoneMsg').textContent=last?'这是最后一批，全部过完啦！点下方“刷新再来一次”可重新分组。':'本批完成！点“下一批”继续。';
+    $('tDone').style.display='block';
+    $('tNext').disabled=last; $('tNextBtn').textContent=last?'已全部完成':'下一批';
+    updTestProg();
+  }
+});
+function updTestProg(){
+  $('batchNo').textContent=Math.min(testState.batchIdx+1,batchTotal());
+  $('batchTotal').textContent=batchTotal();
+  $('tProgTxt').textContent=`${testState.doneCount}/${testState.order.length}`;
+  $('tProgBar').style.width=(testState.doneCount/testState.order.length*100)+'%';
+  $('tNext').disabled=testState.batchIdx>=batchTotal()-1;
+}
+function startTest(){updTestProg();testGame.start();}
+$('tNext').onclick=()=>{if(testState.batchIdx<batchTotal()-1){testState.batchIdx++;set(K.test,testState);startTest();}};
+$('tNextBtn').onclick=()=>$('tNext').click();
+$('tShuffle').onclick=()=>testGame.refresh();
+$('tReset').onclick=()=>{if(confirm("重新分组：会打乱全部词、批次进度归零（错词保留）。确定？")){testState={order:shuffle(uniq.map((p,i)=>i)),batchIdx:0,doneCount:0};set(K.test,testState);startTest();}};
+
+/* ===== Tabs ===== */
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.t===t));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id==='panel-'+t));
+  if(t==='match')setTimeout(()=>drawLines($('svgMatch'),$('rows')),60);
+  if(t==='test')setTimeout(()=>drawLines($('svgTest'),$('tRows')),60);
+}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>switchTab(t.dataset.t));
+window.addEventListener('resize',()=>{drawLines($('svgMatch'),$('rows'));drawLines($('svgTest'),$('tRows'));});
+
+/* ===== 词表 ===== */
+let allMasked=false,allWrongOnly=false;
+function renderAll(){
+  let arr=shuffle(uniq.map((p,i)=>({no:i+1,cn:p[0],en:p[1]})));
+  const ws=new Set(wrongArr().map(x=>x.cn+"|"+x.en));
+  if(allWrongOnly)arr=arr.filter(x=>ws.has(x.cn+"|"+x.en));
+  $('totalNum').textContent=arr.length;
+  const box=$('allList');box.innerHTML="";
+  arr.forEach((x,idx)=>{
+    const r=document.createElement('div');r.className='lrow'+(ws.has(x.cn+"|"+x.en)?' wrongword':'');
+    r.innerHTML=`<div class="no">${idx+1}</div><div class="cn">${x.cn}</div><div class="en">${allMasked?'<span class="mask">点击显示</span>':x.en}</div>`;
+    if(allMasked){const e=r.querySelector('.en');e.onclick=()=>{e.textContent=x.en;e.style.color="#16a34a";};}
+    box.appendChild(r);
+  });
+}
+$('reshuffleAll').onclick=renderAll;
+$('toggleMask').onclick=()=>{allMasked=!allMasked;$('toggleMask').textContent=allMasked?'👁 显示英文':'👁 遮挡英文自测';renderAll();};
+$('showWrongOnly').onclick=()=>{allWrongOnly=!allWrongOnly;$('showWrongOnly').textContent=allWrongOnly?'显示全部':'只看错词';renderAll();};
+
+renderWrong();renderAll();startMatch();startTest();
+</script>
+</body>
+</html>
